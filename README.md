@@ -62,7 +62,7 @@ In order to get the latest chain data run this in [`cardano-node`](https://githu
 $ nix develop
 $ cabal update
 $ cabal build cardano-node
-$ cabal run -- cardano-node run --topology configuration/cardano/mainnet-topology.json --database-path /path/to/chain/mainnet/db --socket-path /path/to/chain/mainnet/db/node.socket --host-addr 0.0.0.0 --port 3001 --config configuration/cardano/mainnet-config.json +RTS -N2 -A16m -qg -qb --disable-delayed-os-memory-return -RTS
+$ cabal run -- cardano-node run --topology configuration/cardano/mainnet-topology.json --database-path /path/to/chain/mainnet/db --socket-path /path/to/chain/mainnet/db/node.socket --port 3001 --config configuration/cardano/mainnet-config.json +RTS -N2 -A16m -qg -qb --disable-delayed-os-memory-return -RTS
 ```
 
 ## Executing
