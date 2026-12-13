@@ -470,11 +470,11 @@ globalsFromLedgerConfig ::
   ExtLedgerState (CardanoBlock StandardCrypto) mk ->
   TopLevelConfig (CardanoBlock StandardCrypto) ->
   Maybe Globals
-globalsFromLedgerConfig era (ExtLedgerState ledgerState _) lc =
+globalsFromLedgerConfig era extLedgerState lc =
   globalsWithDummyEpochInfo <&> \globals -> globals{epochInfo = actualEpochInfo}
   where
     hardForkLedgerConfig = topLevelConfigLedger lc
-    HardForkLedgerState hardForkState = ledgerState
+    HardForkLedgerState hardForkState = ledgerState extLedgerState
     actualEpochInfo =
       hoistEpochInfo
         (runExcept . withExceptT (T.pack . show))

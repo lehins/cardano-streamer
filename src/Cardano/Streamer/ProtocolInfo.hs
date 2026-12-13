@@ -14,7 +14,6 @@ import qualified Cardano.Api as Api
 import Cardano.Ledger.BaseTypes (SlotNo (..))
 import Cardano.Streamer.Common
 import Cardano.Streamer.Storage
-import Control.Monad.Trans.Except
 import Criterion.Measurement (initializeTime)
 import Ouroboros.Consensus.Cardano.Block
 import Ouroboros.Consensus.Config (configStorage)
@@ -37,14 +36,11 @@ import System.FS.API (MountPoint (..), SomeHasFS (..))
 import System.FS.IO (ioHasFS)
 import System.Random (mkStdGen)
 
-newtype NodeConfigError = NodeConfigError {unNodeConfigError :: Text}
-  deriving (Show, Eq)
-
-instance Exception NodeConfigError
-
+-- | Read the node configuration file. Warnings reported by @cardano-config@ (such as unknown keys)
+-- are discarded.
 readNodeConfig :: MonadIO m => FilePath -> m Api.NodeConfig
 readNodeConfig =
-  liftIO . throwExceptT . withExceptT NodeConfigError . Api.readNodeConfig . Api.File
+  liftIO . fmap fst . throwExceptT . Api.readNodeConfig . Api.File
 
 readCardanoGenesisConfig :: MonadIO m => Api.NodeConfig -> m Api.GenesisConfig
 readCardanoGenesisConfig =

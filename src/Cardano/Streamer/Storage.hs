@@ -26,11 +26,12 @@ import Cardano.Streamer.Common
 import Cardano.Streamer.Measure (measureAction)
 import Control.ResourceRegistry (runWithTempRegistry)
 import Data.Functor.Contravariant ((>$<))
-import Ouroboros.Consensus.Block (ConvertRawHash, GetPrevHash, Point (..))
+import Data.SOP (All, Top)
+import Ouroboros.Consensus.Block (BlockSupportsPeras, ConvertRawHash, GetPrevHash, Point (..))
 import Ouroboros.Consensus.Block.NestedContent (NestedCtxt)
 import Ouroboros.Consensus.Cardano.Block (CardanoBlock, Header, StandardCrypto)
 import Ouroboros.Consensus.Config (configCodec)
-import Ouroboros.Consensus.HardFork.Abstract (HasHardForkHistory)
+import Ouroboros.Consensus.HardFork.Abstract (HasHardForkHistory (HardForkIndices))
 import Ouroboros.Consensus.HeaderValidation (AnnTip, headerStateTip)
 import Ouroboros.Consensus.Ledger.Abstract (getBlockKeySets)
 import Ouroboros.Consensus.Ledger.Basics (IsLedger, LedgerState)
@@ -39,6 +40,7 @@ import Ouroboros.Consensus.Ledger.SupportsProtocol (LedgerSupportsProtocol)
 import Ouroboros.Consensus.Ledger.Tables (withLedgerTables)
 import Ouroboros.Consensus.Ledger.Tables.Basics (LedgerTables)
 import Ouroboros.Consensus.Ledger.Tables.MapKind (DiffMK, EmptyMK, ValuesMK)
+import Ouroboros.Consensus.Peras.Context (StateSupportsPerasEpochContext)
 import qualified Ouroboros.Consensus.Storage.ImmutableDB as ImmutableDB
 import Ouroboros.Consensus.Storage.ImmutableDB.Impl (ImmutableDbArgs)
 import qualified Ouroboros.Consensus.Storage.LedgerDB as LDB
@@ -96,8 +98,10 @@ openLedgerDbNoReplay mDiskSnapshot ldbArgs initDb = do
 
 openLedgerDb ::
   forall blk env.
-  ( LedgerSupportsProtocol blk
-  , HasHardForkHistory blk
+  ( All Top (HardForkIndices blk)
+  , LedgerSupportsProtocol blk
+  , BlockSupportsPeras blk
+  , StateSupportsPerasEpochContext blk
   , HasLogFunc env
   ) =>
   Maybe DiskSnapshot ->
@@ -220,6 +224,8 @@ mkLedgerDbArgs ldbBackend =
             (mkFsPath ["lsm"])
             (Just $ mkFsPath ["lsm-export"])
             lsmSalt
+            -- Same policy lsm-tree used by default before it was exposed as an argument
+            LSM.DiskCacheAll
             (LSM.stdMkBlockIOFS lsmDbDir)
 
 withImmutableDb ::
